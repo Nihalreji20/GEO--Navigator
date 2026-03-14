@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Navigator | Control Interface</title>
+    <meta name="description" content="Control interface for the Geometric Navigator autonomous UGV">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-brand">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="14" stroke="url(#grad1)" stroke-width="2" />
+                        <path d="M16 6 L16 26 M6 16 L26 16" stroke="url(#grad1)" stroke-width="1.5" opacity="0.5" />
+                        <circle cx="16" cy="16" r="4" fill="url(#grad1)" />
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#6366f1" />
+                                <stop offset="100%" style="stop-color:#a855f7" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1>Geometric Navigator</h1>
+            </div>
+            <div class="header-status">
+                <div class="connection-indicator" id="connectionIndicator">
+                    <span class="indicator-dot"></span>
+                    <span class="indicator-text">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Canvas Area -->
+            <div class="canvas-container">
+                <canvas id="navigatorCanvas"></canvas>
+                <div class="canvas-overlay">
+                    <div class="coordinates-display" id="coordsDisplay">
+                        <span class="coord-label">Cursor:</span>
+                        <span id="cursorCoords">(0.00, 0.00)</span>
+                    </div>
+                </div>
+                <!-- Zoom Controls -->
+                <div class="zoom-controls">
+                    <button class="zoom-btn" id="btnZoomIn" title="Zoom In">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+                        </svg>
+                    </button>
+                    <button class="zoom-btn" id="btnZoomOut" title="Zoom Out">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35M8 11h6" />
+                        </svg>
+                    </button>
+                    <button class="zoom-btn" id="btnResetView" title="Reset View">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                        </svg>
+                    </button>
+                    <button class="zoom-btn" id="btnCenterRobot" title="Center on Robot">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Control Sidebar -->
+            <aside class="sidebar">
+                <!-- Robot Status Card -->
+                <div class="card status-card">
+                    <h2 class="card-title">Robot Status</h2>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">State</span>
+                            <span class="status-value state-badge" id="robotState">IDLE</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Position X</span>
+                            <span class="status-value" id="posX">0.000 m</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Position Y</span>
+                            <span class="status-value" id="posY">0.000 m</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Heading</span>
+                            <span class="status-value" id="heading">0.0°</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Battery</span>
+                            <div class="battery-container">
+                                <div class="battery-bar" id="batteryBar"></div>
+                                <span class="battery-text" id="batteryText">--V</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="card controls-card">
+                    <h2 class="card-title">Navigation</h2>
+                    <div class="input-group">
+                        <label>Target Position</label>
+                        <div class="input-row">
+                            <div class="input-field">
+                                <span class="input-prefix">X</span>
+                                <input type="number" id="targetX" value="0" step="0.1">
+                                <span class="input-suffix">m</span>
+                            </div>
+                            <div class="input-field">
+                                <span class="input-prefix">Y</span>
+                                <input type="number" id="targetY" value="0" step="0.1">
+                                <span class="input-suffix">m</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Speed</label>
+                        <div class="slider-container">
+                            <input type="range" id="speedSlider" min="0.1" max="0.5" step="0.05" value="0.3">
+                            <span class="slider-value" id="speedValue">0.3 m/s</span>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="btnGoto">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                            Go To
+                        </button>
+                        <button class="btn btn-danger" id="btnStop">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="6" y="6" width="12" height="12" />
+                            </svg>
+                            Stop
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Shape Tools -->
+                <div class="card tools-card">
+                    <h2 class="card-title">Path Tools</h2>
+                    <div class="tool-buttons">
+                        <button class="tool-btn" id="btnDrawSquare" title="Draw Square">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="4" y="4" width="16" height="16" />
+                            </svg>
+                        </button>
+                        <button class="tool-btn" id="btnDrawCircle" title="Draw Circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="9" />
+                            </svg>
+                        </button>
+                        <button class="tool-btn" id="btnDrawTriangle" title="Draw Triangle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 4L20 20H4L12 4z" />
+                            </svg>
+                        </button>
+                        <button class="tool-btn active" id="btnClickMode" title="Click to Place">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 19V5M5 12l7-7 7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="shape-options" id="shapeOptions">
+                        <div class="input-group">
+                            <label>Shape Anchor</label>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <span class="input-prefix">X</span>
+                                    <input type="number" id="shapeAnchorX" value="0" step="0.1">
+                                    <span class="input-suffix">m</span>
+                                </div>
+                                <div class="input-field">
+                                    <span class="input-prefix">Y</span>
+                                    <input type="number" id="shapeAnchorY" value="0" step="0.1">
+                                    <span class="input-suffix">m</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <span class="input-prefix">Size</span>
+                            <input type="number" id="shapeSize" value="0.5" step="0.1" min="0.1" max="2">
+                            <span class="input-suffix">m</span>
+                        </div>
+                        <button class="btn btn-secondary" id="btnPlaceShape" style="margin-top: 0.5rem; width: 100%;">Place Shape</button>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" id="btnClearPath">Clear Path</button>
+                        <button class="btn btn-primary" id="btnExecutePath">Execute Path</button>
+                    </div>
+                </div>
+
+                <!-- Calibration Tools -->
+                <div class="card calibration-card">
+                    <h2 class="card-title">Calibration</h2>
+                    <div class="calibration-display">
+                        <div class="status-item">
+                            <span class="status-label">Left Encoder</span>
+                            <span class="status-value" id="leftEncoder">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Right Encoder</span>
+                            <span class="status-value" id="rightEncoder">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Gyro Heading</span>
+                            <span class="status-value" id="gyroHeading">0.0°</span>
+                        </div>
+                    </div>
+                    <div class="button-group" style="margin-top: 1rem;">
+                        <button class="btn btn-outline" id="btnTestLeft">Left Motor</button>
+                        <button class="btn btn-outline" id="btnTestRight">Right Motor</button>
+                    </div>
+                    <div class="button-group" style="margin-top: 0.5rem;">
+                        <button class="btn btn-primary" id="btnTestBoth">Both Motors</button>
+                        <button class="btn btn-danger" id="btnStopMotors">Stop</button>
+                    </div>
+                    <div class="button-group" style="margin-top: 0.5rem;">
+                        <button class="btn btn-secondary" id="btnResetEncoders">Reset Encoders</button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card actions-card">
+                    <h2 class="card-title">Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline" id="btnReset">Reset Origin</button>
+                        <button class="btn btn-outline" id="btnHome">Go Home</button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="protocol.js"></script>
+    <script src="canvas.js"></script>
+    <script src="pathAuthor.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

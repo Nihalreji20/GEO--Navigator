@@ -1,0 +1,26 @@
+# platformio
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# macos
+.DS_Store
+*.swp
+
+# ide
+.vscode/
+.idea/
+
+# node
+node_modules/
+
+# build
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+
+# backup files
+*_backup_*/
+*.bak
